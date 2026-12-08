@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Доброе утро, Юля</title>
+<style>
+  :root {
+    --ink: #3b3350;
+    --soft: #7a6f93;
+    --sun: #ffb347;
+    --paper: #fffaf0;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: linear-gradient(180deg, #cfe8ff 0%, #ffe9c4 45%, #ffd3a8 100%) fixed;
+    color: var(--ink);
+    font-family: "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+  }
+  main { max-width: 32rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+ 
+  .sun {
+    width: 5.5rem; height: 5.5rem; margin: 0 auto 1rem; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff3c2, var(--sun));
+    box-shadow: 0 0 0 10px rgba(255, 179, 71, .25), 0 0 0 22px rgba(255, 179, 71, .12);
+    animation: glow 4s ease-in-out infinite;
+  }
+  @keyframes glow { 50% { box-shadow: 0 0 0 14px rgba(255, 179, 71, .28), 0 0 0 30px rgba(255, 179, 71, .1); } }
+ 
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(2rem, 8vw, 2.8rem); margin: 0 0 .4rem; }
+  .sub { color: var(--soft); margin: 0 0 1.5rem; font-size: 1.05rem; line-height: 1.5; }
+ 
+  .toilet { display: block; margin: 0 auto; width: min(62vw, 15rem); background: none; border: 0; padding: 0; cursor: pointer; }
+  .toilet svg { width: 100%; height: auto; overflow: visible; display: block; }
+  .toilet:active svg { transform: scale(.98); }
+  #paper { transform-box: fill-box; transform-origin: 50% 100%; animation: peek 2.4s ease-in-out infinite; transition: transform 1s cubic-bezier(.3, 1.3, .5, 1), opacity .4s .7s; }
+  #paper.pulled { animation: none; transform: translateY(-95px) rotate(-10deg); opacity: 0; }
+  @keyframes peek { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(3deg) translateY(-4px); } }
+ 
+  .hint { color: var(--soft); margin: .75rem 0 0; font-size: .95rem; }
+ 
+  #note {
+    margin: 1.5rem auto 0; max-width: 26rem; background: var(--paper); border: 1px solid #e6d7ad;
+    border-radius: .35rem .35rem .9rem .9rem; padding: 1.4rem 1.3rem 1.5rem; transform-origin: 50% 0;
+    box-shadow: 0 10px 28px rgba(120, 80, 40, .18); transform: rotate(-1.2deg);
+    animation: unfold .7s cubic-bezier(.2, 1.2, .4, 1);
+  }
+  #note[hidden] { display: none; }
+  @keyframes unfold { from { opacity: 0; transform: scaleY(.1) rotate(-1.2deg); } }
+  #note small { display: block; color: var(--soft); font-size: .85rem; margin-bottom: .6rem; }
+  #noteText { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; font-size: 1.25rem; line-height: 1.5; margin: 0; }
+ 
+  #actions { margin-top: 1.25rem; }
+  #actions[hidden] { display: none; }
+  button.btn {
+    font: inherit; font-size: 1rem; border-radius: 2rem; padding: .7rem 1.3rem; margin: .25rem; cursor: pointer;
+    background: var(--ink); color: #fff; border: 0; transition: transform .15s;
+  }
+  button.btn:active { transform: scale(.96); }
+  button.btn.ghost { background: rgba(255, 255, 255, .6); color: var(--ink); border: 1px solid var(--ink); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #verdict { min-height: 3rem; margin: .75rem auto 0; max-width: 24rem; font-style: italic; color: var(--soft); line-height: 1.45; }
+ 
+  @media (prefers-reduced-motion: reduce) {
+    .sun, #paper, #note { animation: none; }
+    #paper { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="sun" aria-hidden="true"></div>
+  <h1>Доброе утро, Юля</h1>
+  <p class="sub">Для вас у нас особый подарочек: бумажка с пожеланием. Прямо из унитаза, зато стерильная.</p>
+ 
+  <button class="toilet" id="toilet" aria-label="Достать бумажку из унитаза">
+    <svg viewBox="0 0 240 250" role="img" aria-hidden="true">
+      <rect x="70" y="14" width="100" height="62" rx="10" fill="#fff" stroke="#8a8fb8" stroke-width="3"/>
+      <circle cx="120" cy="30" r="7" fill="#ffc861" stroke="#8a8fb8" stroke-width="2"/>
+      <path d="M52 128 Q50 204 100 216 L140 216 Q190 204 188 128 Z" fill="#fff" stroke="#8a8fb8" stroke-width="3"/>
+      <rect x="92" y="214" width="56" height="24" rx="5" fill="#eceef8" stroke="#8a8fb8" stroke-width="3"/>
+      <ellipse cx="120" cy="128" rx="70" ry="20" fill="#e9edf8" stroke="#8a8fb8" stroke-width="3"/>
+      <ellipse cx="120" cy="132" rx="52" ry="12" fill="#bfe3ff"/>
+      <g id="paper">
+        <rect x="104" y="78" width="32" height="84" rx="5" fill="#fffaf0" stroke="#d9c9a0" stroke-width="2"/>
+        <path d="M110 92h20M110 102h14M110 112h18" stroke="#d9c9a0" stroke-width="2" stroke-linecap="round"/>
+        <path d="M120 78v-8m-6 12h12" stroke="none"/>
+      </g>
+      <path d="M52 130 Q120 170 188 130 L188 146 Q120 188 52 146 Z" fill="#fff" stroke="#8a8fb8" stroke-width="3"/>
+    </svg>
+  </button>
+  <p class="hint" id="hint">Нажми на унитаз и достань бумажку</p>
+ 
+  <section id="note" hidden>
+    <small>Внимание: бумажку в унитаз обратно не спускать!</small>
+    <p id="noteText"></p>
+  </section>
+ 
+  <div id="actions" hidden>
+    <div>
+      <button class="btn" id="rate">Оценить подарочек</button>
+      <button class="btn ghost" id="skip">Не оценивать</button>
+    </div>
+    <div id="verdict" aria-live="polite"></div>
+    <button class="btn ghost" id="again">Достать ещё бумажку</button>
+  </div>
+</main>
+ 
+<script>
+(function () {
+  var notes = [
+    'Доброе утро, Юля! Сегодня унитазы работают, нервы целы, а все новости на этаже сначала приходят к старосте. Постановили.',
+    'Что бы ни случилось в коридоре ночью, ты главный хозяин своих покоев. И своей смены тоже.',
+    'Пусть проверка смотрит на всё как есть. Ты свою работу сделала, остальное не твоя канализация.',
+    'Ты вчера всё объяснила правильно: и про беспилотку, и про кухню. Этого достаточно.',
+    'Доброе утро. Кофе, чай или просто тишина? Пусть будет всё сразу.',
+    'Староста этажа на связи. Сегодня тебя предупреждают первой, а не последней. Так и запишем.',
+    'Две недели без нормального туалета не навсегда. А вот ты у нас надолго, и это хорошая новость.',
+    'Хорошие новости любят приходить утром. Держи дверь открытой, а бумажки держи вдали от унитаза.'
+  ];
+  var good = [
+    'Оценка занесена в журнал старосты. Туалетная академия благодарит.',
+    'Принято. Бумажка зарделась и ушла в карман с чувством выполненного долга.'
+  ];
+  var meh = [
+    'Тоже право старосты. Бумажка не обиделась. Почти.',
+    'Без оценки так без оценки. Но бумажка всё равно желала добра.'
+  ];
+ 
+  var paper = document.getElementById('paper'), note = document.getElementById('note');
+  var noteText = document.getElementById('noteText'), actions = document.getElementById('actions');
+  var hint = document.getElementById('hint'), verdict = document.getElementById('verdict');
+  var busy = false, last = -1;
+ 
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+ 
+  document.getElementById('toilet').addEventListener('click', function () {
+    if (busy || !note.hidden) return;
+    busy = true;
+    paper.classList.add('pulled');
+    hint.hidden = true;
+    setTimeout(function () {
+      var n;
+      do { n = Math.floor(Math.random() * notes.length); } while (n === last);
+      last = n;
+      noteText.textContent = notes[n];
+      verdict.textContent = '';
+      note.hidden = false;
+      actions.hidden = false;
+      busy = false;
+    }, 1000);
+  });
+ 
+  document.getElementById('rate').addEventListener('click', function () { verdict.textContent = pick(good); });
+  document.getElementById('skip').addEventListener('click', function () { verdict.textContent = pick(meh); });
+  document.getElementById('again').addEventListener('click', function () {
+    note.hidden = true; actions.hidden = true;
+    paper.classList.remove('pulled');
+    hint.hidden = false;
+    hint.textContent = 'Там ещё одна торчит. Нажми на унитаз';
+  });
+})();
+</script>
+</body>
+</html>
+ 
