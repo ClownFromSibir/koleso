@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Спокойной ночи, Юля</title>
+<style>
+  :root {
+    --night: #0d1030;
+    --deep: #1b1f4b;
+    --moon: #f6e7b4;
+    --glow: #ffd98a;
+    --text: #eef0ff;
+    --soft: #aab0e0;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 0%, var(--deep), var(--night) 70%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
+    text-align: center;
+    overflow-x: hidden;
+  }
+  canvas#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  main { position: relative; z-index: 1; max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+  h1 { font-size: clamp(2rem, 8vw, 3rem); font-weight: 400; margin: 0 0 .4rem; letter-spacing: .01em; }
+  .sub { color: var(--soft); font-style: italic; margin: 0 0 2rem; font-size: 1.1rem; }
+ 
+  .moon {
+    width: min(58vw, 15rem); aspect-ratio: 1; margin: 0 auto 1.25rem; border: 0; padding: 0; cursor: pointer;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe6, var(--moon) 55%, #d8c283);
+    box-shadow: 0 0 60px 12px rgba(255, 217, 138, .35), 0 0 160px 40px rgba(255, 217, 138, .15);
+    position: relative; overflow: hidden;
+    animation: float 6s ease-in-out infinite;
+    transition: transform .25s;
+  }
+  .moon:active { transform: scale(.96); }
+  .moon::before, .moon::after { content: ""; position: absolute; border-radius: 50%; background: rgba(160, 140, 80, .22); }
+  .moon::before { width: 22%; height: 22%; left: 58%; top: 22%; }
+  .moon::after { width: 14%; height: 14%; left: 28%; top: 58%; }
+  .face { position: absolute; left: 0; right: 0; top: 44%; font-size: 1.6rem; color: #8a7a45; letter-spacing: .6em; padding-left: .6em; }
+  .face i { display: block; font-style: normal; font-size: 1.2rem; margin-top: -.15rem; letter-spacing: 0; padding: 0; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+ 
+  .hint { color: var(--soft); font-size: .95rem; margin: 0 0 1rem; }
+  #wish {
+    min-height: 6.5rem; font-size: 1.3rem; line-height: 1.5; margin: 0 auto 2.5rem; max-width: 26rem;
+    transition: opacity .5s; display: flex; align-items: center; justify-content: center;
+  }
+  #wish.out { opacity: 0; }
+ 
+  h2 { font-weight: 400; font-size: 1.6rem; margin: 0 0 .3rem; }
+  .decrees { list-style: none; padding: 0; margin: 1.25rem 0; display: grid; gap: .75rem; }
+  .decrees li {
+    background: rgba(246, 231, 180, .08); border: 1px solid rgba(246, 231, 180, .35);
+    border-radius: .75rem; padding: .9rem 1rem; text-align: left; line-height: 1.45;
+    animation: stamp .45s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  .decrees b { color: var(--glow); font-weight: 400; margin-right: .35rem; }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.12) rotate(-1.5deg); } }
+ 
+  button.btn {
+    font: inherit; font-size: 1.05rem; color: var(--night); background: var(--glow);
+    border: 0; border-radius: 2rem; padding: .8rem 1.6rem; cursor: pointer; margin: .25rem;
+    box-shadow: 0 0 24px rgba(255, 217, 138, .35); transition: transform .15s, opacity .3s;
+  }
+  button.btn:active { transform: scale(.96); }
+  button.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--soft); box-shadow: none; }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+ 
+  .lights { margin-top: 3rem; }
+  #dim { position: fixed; inset: 0; z-index: 5; background: #02030d; opacity: 0; pointer-events: none; transition: opacity 2s; display: flex; align-items: center; justify-content: center; }
+  #dim p { font-size: clamp(1.6rem, 7vw, 2.4rem); color: var(--moon); margin: 0 1.5rem; opacity: 0; transition: opacity 3s 1.5s; }
+  body.dark #dim { opacity: .96; pointer-events: auto; }
+  body.dark #dim p { opacity: 1; }
+  #back { position: fixed; z-index: 6; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 2s 3s; }
+  body.dark #back { opacity: .7; pointer-events: auto; }
+ 
+  .pop { position: fixed; z-index: 3; pointer-events: none; color: var(--glow); font-size: 1.1rem; animation: pop 1.6s ease-out forwards; transform: translate(-50%, -50%); white-space: nowrap; }
+  @keyframes pop { to { opacity: 0; transform: translate(-50%, -190%); } }
+ 
+  @media (prefers-reduced-motion: reduce) {
+    .moon { animation: none; }
+    .decrees li { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+ 
+<main>
+  <h1>Спокойной ночи, Юля</h1>
+  <p class="sub">Не расстраивайся. Всё будет хорошо.</p>
+ 
+  <button class="moon" id="moon" aria-label="Нажми на луну, чтобы услышать пожелание">
+    <span class="face">· ᴗ ·<i>◡</i></span>
+  </button>
+  <p class="hint">Нажми на луну</p>
+  <div id="wish" aria-live="polite">Луна уже на дежурстве. Она присмотрит за тобой этой ночью.</div>
+ 
+  <section>
+    <h2>Главный хозяин своих покоев</h2>
+    <p class="hint">У хозяина покоев есть право издавать указы.</p>
+    <ol class="decrees" id="decrees"></ol>
+    <button class="btn" id="decree">Издать указ</button>
+  </section>
+ 
+  <section class="lights">
+    <p class="hint">Можно тапнуть по небу — звёзды исполнят желание.</p>
+    <button class="btn ghost" id="lights">Погасить свет</button>
+  </section>
+</main>
+ 
+<div id="dim"><p>Спи сладко, Юля.<br>Завтра будет лучше. 🌙</p></div>
+<button class="btn ghost" id="back">Включить свет</button>
+ 
+<script>
+(function () {
+  var wishes = [
+    'Всё будет хорошо. Правда. Просто не сегодня решать, как именно.',
+    'Ты сегодня сделала всё, что смогла. Этого достаточно.',
+    'Грустить иногда можно. Но сейчас — только одеяло и тишина.',
+    'Завтра будет новый день, и настроение у него будет другое.',
+    'Ты не одна. Луна вот тоже не спит ради тебя.',
+    'Даже самые тёмные ночи заканчиваются рассветом. Проверено луной.',
+    'Ты куда сильнее, чем кажется в такие вечера.',
+    'Выдохни. Плечи вниз. Всё, что можно было сделать на сегодня, уже сделано.'
+  ];
+  var decrees = [
+    'Все тревоги сдать на хранение до утра. Приём — по предъявлении подушки.',
+    'Грустным мыслям вход в покои воспрещён. Охрана: одеяло и мягкие игрушки.',
+    'Телефон положить подальше. Он тоже заслужил отдых.',
+    'Одеяло подтянуть до подбородка. Это официальная процедура.',
+    'Хозяйке покоев спать крепко и видеть добрые сны. Подпись: Луна, личная печать.'
+  ];
+ 
+  var wish = document.getElementById('wish');
+  var wi = -1;
+  document.getElementById('moon').addEventListener('click', function () {
+    wish.classList.add('out');
+    setTimeout(function () {
+      var n;
+      do { n = Math.floor(Math.random() * wishes.length); } while (n === wi);
+      wi = n;
+      wish.textContent = wishes[n];
+      wish.classList.remove('out');
+    }, 450);
+  });
+ 
+  var list = document.getElementById('decrees');
+  var dbtn = document.getElementById('decree');
+  var di = 0;
+  dbtn.addEventListener('click', function () {
+    var li = document.createElement('li');
+    li.innerHTML = '<b>Указ №' + (di + 1) + '.</b> ';
+    li.appendChild(document.createTextNode(decrees[di]));
+    list.appendChild(li);
+    di++;
+    if (di >= decrees.length) { dbtn.disabled = true; dbtn.textContent = 'Все указы изданы'; }
+  });
+ 
+  document.getElementById('lights').addEventListener('click', function () { document.body.classList.add('dark'); });
+  document.getElementById('back').addEventListener('click', function () { document.body.classList.remove('dark'); });
+ 
+  /* звёздное небо */
+  var cv = document.getElementById('sky'), cx = cv.getContext('2d');
+  var stars = [], shoot = [], W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = [];
+    var n = Math.round(W * H / 5500);
+    for (var i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .3, p: Math.random() * 6.28, s: Math.random() * .02 + .005 });
+  }
+  function launch(x, y) {
+    shoot.push({ x: x, y: y, vx: 6 + Math.random() * 3, vy: 3 + Math.random() * 2, life: 1 });
+  }
+  function frame() {
+    cx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i]; s.p += s.s;
+      cx.globalAlpha = .45 + .55 * Math.abs(Math.sin(s.p));
+      cx.fillStyle = '#fff';
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill();
+    }
+    for (var j = shoot.length - 1; j >= 0; j--) {
+      var m = shoot[j];
+      cx.globalAlpha = m.life;
+      var g = cx.createLinearGradient(m.x, m.y, m.x - m.vx * 12, m.y - m.vy * 12);
+      g.addColorStop(0, '#fff3c4'); g.addColorStop(1, 'rgba(255,243,196,0)');
+      cx.strokeStyle = g; cx.lineWidth = 2;
+      cx.beginPath(); cx.moveTo(m.x, m.y); cx.lineTo(m.x - m.vx * 12, m.y - m.vy * 12); cx.stroke();
+      m.x += m.vx; m.y += m.vy; m.life -= .012;
+      if (m.life <= 0) shoot.splice(j, 1);
+    }
+    cx.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  resize(); frame();
+  if (reduce) setInterval(frame, 1000);
+  window.addEventListener('resize', resize);
+ 
+  var notes = ['✨ желание принято', '✨ звёзды услышали', '✨ всё сбудется', '✨ загадано', '✨ спи спокойно'];
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('button') || document.body.classList.contains('dark')) return;
+    launch(Math.max(0, e.clientX - 120), Math.max(0, e.clientY - 60));
+    if (reduce) frame();
+    var p = document.createElement('div');
+    p.className = 'pop'; p.textContent = notes[Math.floor(Math.random() * notes.length)];
+    p.style.left = e.clientX + 'px'; p.style.top = e.clientY + 'px';
+    document.body.appendChild(p);
+    setTimeout(function () { p.remove(); }, 1700);
+  });
+  if (!reduce) setInterval(function () { launch(Math.random() * W * .7, Math.random() * H * .4); }, 9000);
+})();
+</script>
+</body>
+</html>
+ 
